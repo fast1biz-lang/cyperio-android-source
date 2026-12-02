@@ -73,7 +73,8 @@ android {
             // 761: QUERY_ALL_PACKAGES removed (src/gplay/AndroidManifest.xml)
             // 762: default routing preset Global instead of Iran (SettingsManager.initRoutingRulesets)
             // 763: Android TV (layout-television, link sent from the phone via TvLinkReceiver, TV banner)
-            versionCode = 763
+            // 764: Android TV pairs with a 6-digit code from the panel (tv_pair.py), local-network page as fallback
+            versionCode = 764
         }
     }
 

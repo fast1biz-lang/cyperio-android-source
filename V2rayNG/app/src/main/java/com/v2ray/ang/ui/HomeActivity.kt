@@ -114,6 +114,7 @@ class HomeActivity : HelperBaseActivity() {
     /** Android TV: remote control instead of touch, link sent from the phone (TvLinkReceiver). */
     private val isTv by lazy { packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) }
     private var tvLink: TvLinkReceiver? = null
+    private var tvPairJob: Job? = null
     private var titleTapAt = 0L
 
     private val requestVpnPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -600,7 +601,7 @@ class HomeActivity : HelperBaseActivity() {
     }
 
     override fun onDestroy() {
-        tvLink?.stop()
+        stopTvPairing()
         try { unregisterReceiver(downloadDone) } catch (e: Exception) { }
         super.onDestroy()
     }
@@ -774,12 +775,102 @@ class HomeActivity : HelperBaseActivity() {
         setupError.text = ""
         if (show) linkInput.setText("")
         if (isTv) {
-            if (show) startTvLink() else { tvLink?.stop(); tvLink = null }
+            if (show) startTvPairing() else stopTvPairing()
             (if (show) findViewById<View>(R.id.home_activate) else power).requestFocus()
         }
     }
 
-    /** Shows the QR code the phone scans to send the subscription link to this TV. */
+    /**
+     * Android TV: asks the Cyperio server for a 6-digit code (tv_pair.py on the panel) and shows it with a
+     * QR code. The customer opens it on any phone (any network) and sends the subscription link, or support
+     * types the code in the bot; the TV polls and activates the link. Without the server, it falls back to
+     * the page on the local network (startTvLink).
+     */
+    private fun startTvPairing() {
+        stopTvPairing()
+        val qr = findViewById<ImageView>(R.id.home_tv_qr) ?: return
+        val codeText = findViewById<TextView>(R.id.home_tv_code)
+        val hintText = findViewById<TextView>(R.id.home_tv_address)
+        val titleText = findViewById<TextView>(R.id.home_tv_scan_text)
+        titleText.setText(R.string.cyperio_tv_pair_title)
+        hintText.setText(R.string.cyperio_tv_pair_wait)
+        qr.visibility = View.INVISIBLE
+        codeText.visibility = View.GONE
+        tvPairJob = lifecycleScope.launch {
+            var failures = 0
+            while (isActive && setupPane.visibility == View.VISIBLE) {
+                val pair = withContext(Dispatchers.IO) { tvPairRequest("new", null) }
+                val code = pair?.optString("code").orEmpty()
+                val secret = pair?.optString("secret").orEmpty()
+                val url = pair?.optString("url").orEmpty()
+                if (code.length != 6 || secret.isEmpty() || !url.startsWith("https://")) {
+                    if (++failures >= 2) {   // server unreachable: the page on the local network instead
+                        titleText.setText(R.string.cyperio_tv_scan_title)
+                        codeText.visibility = View.GONE
+                        startTvLink()
+                        return@launch
+                    }
+                    delay(3000)
+                    continue
+                }
+                failures = 0
+                qr.setImageBitmap(com.v2ray.ang.util.QRCodeDecoder.createQRCode(url, 600))
+                qr.visibility = View.VISIBLE
+                codeText.text = "${code.take(3)} ${code.drop(3)}"
+                codeText.visibility = View.VISIBLE
+                // the address is left-to-right inside a Persian sentence: isolate it (LRI … PDI) so it is not split
+                hintText.text = getString(R.string.cyperio_tv_pair_hint,
+                    "\u2066" + url.substringAfter("https://").substringBeforeLast('/') + "\u2069")
+                // poll until the link comes or the code expires (the server keeps it 15 minutes)
+                while (isActive) {
+                    delay(3000)
+                    val answer = withContext(Dispatchers.IO) { tvPairRequest("poll", secret) } ?: continue
+                    val status = answer.optString("status")
+                    if (status == "expired") break
+                    val link = answer.optString("link")
+                    if (status == "ready" && link.startsWith("https://")) {
+                        if (!busy) {
+                            linkInput.setText(link)
+                            activate(link)   // success hides the setup pane, which stops this job
+                        }
+                        break
+                    }
+                }
+            }
+        }
+    }
+
+    private fun stopTvPairing() {
+        tvPairJob?.cancel()
+        tvPairJob = null
+        tvLink?.stop()
+        tvLink = null
+    }
+
+    /** POST /tv/new or /tv/poll on the Cyperio server; null when it cannot be reached. */
+    private fun tvPairRequest(what: String, secret: String?): org.json.JSONObject? = try {
+        val conn = (URL("$TV_PAIR_ORIGIN/tv/$what").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 8000
+            readTimeout = 8000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            setRequestProperty("User-Agent", "Cyperio-AndroidTV/${BuildConfig.VERSION_NAME}")
+        }
+        conn.outputStream.use { it.write(("secret=" + (secret ?: "")).toByteArray()) }
+        val code = conn.responseCode
+        val body = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+        conn.disconnect()
+        when {
+            code == 404 && what == "poll" -> org.json.JSONObject().put("status", "expired")
+            code in 200..299 -> org.json.JSONObject(body)
+            else -> null
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    /** Shows the QR code the phone scans to send the subscription link to this TV (same Wi-Fi). */
     private fun startTvLink() {
         val qr = findViewById<ImageView>(R.id.home_tv_qr) ?: return
         val addressText = findViewById<TextView>(R.id.home_tv_address)
@@ -1062,6 +1153,8 @@ class HomeActivity : HelperBaseActivity() {
         private const val KEY_EXPIRE = "cyperio_expire"
         private const val KEY_STATUS = "cyperio_status"
         private const val KEY_CONNECTED_AT = "cyperio_connected_at"
+        /** Where a TV gets its pairing code (panel tv_pair.py). */
+        private const val TV_PAIR_ORIGIN = "https://op1.cciacc.com"
         private const val KEY_LATEST = "cyperio_latest"
         private const val KEY_LATEST_FILE = "cyperio_latest_file"
         private const val KEY_PREFER = "cyperio_prefer"

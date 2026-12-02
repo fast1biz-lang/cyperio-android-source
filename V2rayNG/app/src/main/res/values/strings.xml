@@ -568,4 +568,7 @@
     <string name="cyperio_tv_scan_title">Scan with your phone to send your subscription link to this TV (same Wi-Fi).</string>
     <string name="cyperio_tv_type_title">Or type the link with the remote.</string>
     <string name="cyperio_tv_no_network">Connect the TV to Wi-Fi or Ethernet to send the link from your phone.</string>
+    <string name="cyperio_tv_pair_title">Scan with your phone and send your subscription link to this TV.</string>
+    <string name="cyperio_tv_pair_hint">Or open %1$s on any phone or computer and enter this code.</string>
+    <string name="cyperio_tv_pair_wait">Getting a code…</string>
 </resources>

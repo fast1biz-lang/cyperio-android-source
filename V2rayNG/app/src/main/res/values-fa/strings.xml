@@ -544,4 +544,7 @@
     <string name="cyperio_tv_scan_title">با گوشی اسکن کنید تا لینک اشتراک به این تلویزیون فرستاده شود (گوشی و تلویزیون روی یک Wi-Fi).</string>
     <string name="cyperio_tv_type_title">یا لینک را با ریموت تایپ کنید.</string>
     <string name="cyperio_tv_no_network">برای فرستادن لینک از گوشی، تلویزیون را به Wi-Fi یا کابل شبکه وصل کنید.</string>
+    <string name="cyperio_tv_pair_title">با گوشی اسکن کنید و لینک اشتراک را به این تلویزیون بفرستید.</string>
+    <string name="cyperio_tv_pair_hint">یا روی هر گوشی یا کامپیوتری %1$s را باز کنید و این کد را وارد کنید.</string>
+    <string name="cyperio_tv_pair_wait">در حال گرفتن کد…</string>
 </resources>
