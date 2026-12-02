@@ -72,7 +72,8 @@ android {
             // Play needs a new versionCode for every upload; the APK keeps defaultConfig's.
             // 761: QUERY_ALL_PACKAGES removed (src/gplay/AndroidManifest.xml)
             // 762: default routing preset Global instead of Iran (SettingsManager.initRoutingRulesets)
-            versionCode = 762
+            // 763: Android TV (layout-television, link sent from the phone via TvLinkReceiver, TV banner)
+            versionCode = 763
         }
     }
 

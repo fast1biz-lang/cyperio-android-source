@@ -111,6 +111,9 @@ class HomeActivity : HelperBaseActivity() {
     private lateinit var userText: TextView
     private lateinit var warnText: TextView
     private var titleTaps = 0
+    /** Android TV: remote control instead of touch, link sent from the phone (TvLinkReceiver). */
+    private val isTv by lazy { packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK) }
+    private var tvLink: TvLinkReceiver? = null
     private var titleTapAt = 0L
 
     private val requestVpnPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -203,6 +206,7 @@ class HomeActivity : HelperBaseActivity() {
         if (currentSub() == null) {
             showSetup(true)
         } else {
+            if (isTv) power.requestFocus()
             lifecycleScope.launch { refresh(announce = false) }
         }
     }
@@ -374,6 +378,8 @@ class HomeActivity : HelperBaseActivity() {
                     cornerRadius = 10 * dp
                 }
                 isClickable = true
+                isFocusable = true
+                foreground = ContextCompat.getDrawable(this@HomeActivity, R.drawable.cy_focus)
                 setOnClickListener { popup.dismiss(); onCountryPicked(i) }
             }
             row.addView(ImageView(this).apply {
@@ -594,6 +600,7 @@ class HomeActivity : HelperBaseActivity() {
     }
 
     override fun onDestroy() {
+        tvLink?.stop()
         try { unregisterReceiver(downloadDone) } catch (e: Exception) { }
         super.onDestroy()
     }
@@ -766,6 +773,34 @@ class HomeActivity : HelperBaseActivity() {
         setupCancel.visibility = if (show && currentSub() != null) View.VISIBLE else View.GONE
         setupError.text = ""
         if (show) linkInput.setText("")
+        if (isTv) {
+            if (show) startTvLink() else { tvLink?.stop(); tvLink = null }
+            (if (show) findViewById<View>(R.id.home_activate) else power).requestFocus()
+        }
+    }
+
+    /** Shows the QR code the phone scans to send the subscription link to this TV. */
+    private fun startTvLink() {
+        val qr = findViewById<ImageView>(R.id.home_tv_qr) ?: return
+        val addressText = findViewById<TextView>(R.id.home_tv_address)
+        val receiver = tvLink ?: TvLinkReceiver { link ->
+            runOnUiThread {
+                if (setupPane.visibility == View.VISIBLE && !busy) {
+                    linkInput.setText(link)
+                    activate(link)
+                }
+            }
+        }.also { tvLink = it }
+        val address = receiver.address ?: receiver.start()
+        if (address == null) {
+            qr.setImageDrawable(null)
+            qr.visibility = View.INVISIBLE
+            addressText.setText(R.string.cyperio_tv_no_network)
+            return
+        }
+        qr.visibility = View.VISIBLE
+        qr.setImageBitmap(com.v2ray.ang.util.QRCodeDecoder.createQRCode(address, 600))
+        addressText.text = address
     }
 
     private fun showMenu(anchor: View) {

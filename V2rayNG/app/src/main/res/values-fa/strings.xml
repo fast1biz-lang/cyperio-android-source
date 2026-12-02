@@ -541,4 +541,7 @@
         <item>WebDAV</item>
     </string-array>
 
+    <string name="cyperio_tv_scan_title">با گوشی اسکن کنید تا لینک اشتراک به این تلویزیون فرستاده شود (گوشی و تلویزیون روی یک Wi-Fi).</string>
+    <string name="cyperio_tv_type_title">یا لینک را با ریموت تایپ کنید.</string>
+    <string name="cyperio_tv_no_network">برای فرستادن لینک از گوشی، تلویزیون را به Wi-Fi یا کابل شبکه وصل کنید.</string>
 </resources>

@@ -565,4 +565,7 @@
         <item>WebDAV</item>
     </string-array>
 
+    <string name="cyperio_tv_scan_title">Scan with your phone to send your subscription link to this TV (same Wi-Fi).</string>
+    <string name="cyperio_tv_type_title">Or type the link with the remote.</string>
+    <string name="cyperio_tv_no_network">Connect the TV to Wi-Fi or Ethernet to send the link from your phone.</string>
 </resources>
