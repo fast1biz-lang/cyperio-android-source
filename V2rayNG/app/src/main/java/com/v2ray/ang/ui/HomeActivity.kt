@@ -1026,8 +1026,25 @@ class HomeActivity : HelperBaseActivity() {
     private fun toggle() {
         if (busy) return
         if (state == State.OFF) {
-            val intent = VpnService.prepare(this)
-            if (intent == null) lifecycleScope.launch { connect() } else requestVpnPermission.launch(intent)
+            // Some Android TV boxes (often Android 7) have no system "allow VPN" screen: opening it threw
+            // and closed the app. Say what is missing instead (the guide shows the one-time fix).
+            val intent = try {
+                VpnService.prepare(this)
+            } catch (e: Exception) {
+                LogUtil.e(AppConfig.TAG, "Cyperio: VpnService.prepare failed", e)
+                render(failed = true, hint = getString(R.string.cyperio_no_vpn_dialog))
+                return
+            }
+            if (intent == null) {
+                lifecycleScope.launch { connect() }
+            } else {
+                try {
+                    requestVpnPermission.launch(intent)
+                } catch (e: Exception) {
+                    LogUtil.e(AppConfig.TAG, "Cyperio: no VPN permission screen on this device", e)
+                    render(failed = true, hint = getString(R.string.cyperio_no_vpn_dialog))
+                }
+            }
         } else {
             CoreServiceManager.stopVService(this)
         }

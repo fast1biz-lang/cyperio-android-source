@@ -12,8 +12,8 @@ android {
         applicationId = "com.cyperio.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 760
-        versionName = "1.4.5"
+        versionCode = 766
+        versionName = "1.4.7"
         multiDexEnabled = true
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
@@ -74,7 +74,8 @@ android {
             // 762: default routing preset Global instead of Iran (SettingsManager.initRoutingRulesets)
             // 763: Android TV (layout-television, link sent from the phone via TvLinkReceiver, TV banner)
             // 764: Android TV pairs with a 6-digit code from the panel (tv_pair.py), local-network page as fallback
-            versionCode = 764
+            // 765: no crash on TVs without the system "allow VPN" screen (message instead)
+            versionCode = 765
         }
     }
 

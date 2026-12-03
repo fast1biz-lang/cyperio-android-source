@@ -571,4 +571,5 @@
     <string name="cyperio_tv_pair_title">Scan with your phone and send your subscription link to this TV.</string>
     <string name="cyperio_tv_pair_hint">Or open %1$s on any phone or computer and enter this code.</string>
     <string name="cyperio_tv_pair_wait">Getting a code…</string>
+    <string name="cyperio_no_vpn_dialog">This TV has no screen to allow VPN connections, so Cyperio cannot connect. See "TV without a VPN permission screen" in the Cyperio TV guide.</string>
 </resources>

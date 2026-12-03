@@ -547,4 +547,5 @@
     <string name="cyperio_tv_pair_title">با گوشی اسکن کنید و لینک اشتراک را به این تلویزیون بفرستید.</string>
     <string name="cyperio_tv_pair_hint">یا روی هر گوشی یا کامپیوتری %1$s را باز کنید و این کد را وارد کنید.</string>
     <string name="cyperio_tv_pair_wait">در حال گرفتن کد…</string>
+    <string name="cyperio_no_vpn_dialog">این تلویزیون صفحهٔ اجازهٔ VPN را ندارد و Cyperio نمی‌تواند وصل شود. بخش «تلویزیون بدون صفحهٔ اجازهٔ VPN» در راهنمای تلویزیون Cyperio را ببینید.</string>
 </resources>
