@@ -58,7 +58,9 @@ class MainRecyclerAdapter(
 
             //Name address
             holder.itemMainBinding.tvName.text = profile.remarks
-            holder.itemMainBinding.tvStatistics.text = getAddress(profile)
+            // Cyperio: servers from the customer's subscription show no address (the name says the country)
+            val fromSub = profile.subscriptionId.isNotEmpty()
+            holder.itemMainBinding.tvStatistics.text = if (fromSub) "" else getAddress(profile)
             holder.itemMainBinding.tvType.text = getProtocolDescription(profile)
 
             //TestResult
@@ -83,7 +85,17 @@ class MainRecyclerAdapter(
             holder.itemMainBinding.layoutSubscription.visibility = if (subRemarks.isEmpty()) View.GONE else View.VISIBLE
 
             //layout
-            if (doubleColumnDisplay) {
+            if (fromSub) {
+                // Cyperio: no share / edit / export for subscription servers (they are the customer's own account,
+                // and an edited copy breaks on the next subscription update anyway)
+                holder.itemMainBinding.layoutShare.visibility = View.GONE
+                holder.itemMainBinding.layoutEdit.visibility = View.GONE
+                holder.itemMainBinding.layoutMore.visibility = View.GONE
+                holder.itemMainBinding.layoutRemove.visibility = if (doubleColumnDisplay) View.GONE else View.VISIBLE
+                holder.itemMainBinding.layoutRemove.setOnClickListener {
+                    adapterListener?.onRemove(guid, position)
+                }
+            } else if (doubleColumnDisplay) {
                 holder.itemMainBinding.layoutShare.visibility = View.GONE
                 holder.itemMainBinding.layoutEdit.visibility = View.GONE
                 holder.itemMainBinding.layoutRemove.visibility = View.GONE

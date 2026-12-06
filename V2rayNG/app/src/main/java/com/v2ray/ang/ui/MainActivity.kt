@@ -288,6 +288,7 @@ class MainActivity : HelperBaseActivity(), NavigationView.OnNavigationItemSelect
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        menu.findItem(R.id.export_all)?.isVisible = false   // Cyperio: no exporting the subscription's configs
 
         val searchItem = menu.findItem(R.id.search_view)
         if (searchItem != null) {
