@@ -34,6 +34,7 @@ import com.v2ray.ang.enums.Language
 import com.v2ray.ang.enums.PermissionType
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SubscriptionUpdater
 import com.v2ray.ang.util.HttpUtil
@@ -121,6 +122,25 @@ class HomeActivity : HelperBaseActivity() {
         if (it.resultCode == RESULT_OK) {
             lifecycleScope.launch { connect() }
         }
+    }
+
+    // Menu "choose apps": the per-app VPN screen of the engine. A running tunnel is rebuilt when the choice
+    // changed, because Android fixes the allowed / excluded apps when the VPN starts.
+    private var appsBefore = ""
+    private val requestAppPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        SettingsChangeManager.consumeRestartService()
+        if (appsChoice() != appsBefore && mainViewModel.isRunning.value == true) lifecycleScope.launch { connect() }
+    }
+
+    private fun appsChoice() = listOf(
+        MmkvManager.decodeSettingsBool(AppConfig.PREF_PER_APP_PROXY, false),
+        MmkvManager.decodeSettingsBool(AppConfig.PREF_BYPASS_APPS, false),
+        MmkvManager.decodeSettingsStringSet(AppConfig.PREF_PER_APP_PROXY_SET).orEmpty().sorted(),
+    ).toString()
+
+    private fun openAppPicker() {
+        appsBefore = appsChoice()
+        requestAppPicker.launch(Intent(this, PerAppProxyActivity::class.java))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -342,11 +362,22 @@ class HomeActivity : HelperBaseActivity() {
         countryNameText.text = if (country.isEmpty()) getString(R.string.cyperio_auto_short) else countryName(country)
         countrySubText.setText(
             when {
-                state == State.ON -> R.string.cyperio_all_apps
+                state == State.ON -> appsSub()
                 country.isEmpty() -> R.string.cyperio_auto_sub
                 else -> R.string.cyperio_picked_sub
             }
         )
+    }
+
+    /** Connected-card subtitle: which apps use the tunnel (see menu "choose apps"). */
+    private fun appsSub(): Int {
+        val on = MmkvManager.decodeSettingsBool(AppConfig.PREF_PER_APP_PROXY, false)
+        val apps = MmkvManager.decodeSettingsStringSet(AppConfig.PREF_PER_APP_PROXY_SET).orEmpty()
+        return when {
+            !on || apps.isEmpty() -> R.string.cyperio_all_apps
+            MmkvManager.decodeSettingsBool(AppConfig.PREF_BYPASS_APPS, false) -> R.string.cyperio_apps_except
+            else -> R.string.cyperio_apps_only
+        }
     }
 
     private fun showCountries(anchor: View) {
@@ -900,6 +931,7 @@ class HomeActivity : HelperBaseActivity() {
         menu.menu.add(0, 2, 1, R.string.cyperio_menu_change_link)
         menu.menu.add(0, 3, 2, R.string.cyperio_menu_language)
         menu.menu.add(0, 5, 1, R.string.cyperio_menu_details)
+        menu.menu.add(0, 9, 2, R.string.cyperio_menu_apps)
         if (buyUrl().isNotEmpty()) menu.menu.add(0, 7, 0, R.string.cyperio_menu_buy)
         if (!BuildConfig.STORE_BUILD) menu.menu.add(0, 8, 2, R.string.cyperio_menu_app_update)
         if (support().isNotEmpty()) menu.menu.add(0, 6, 1, R.string.cyperio_menu_support)
@@ -918,6 +950,7 @@ class HomeActivity : HelperBaseActivity() {
                 6 -> openSupport()
                 7 -> openBuy()
                 8 -> checkAppUpdate()
+                9 -> openAppPicker()
             }
             true
         }

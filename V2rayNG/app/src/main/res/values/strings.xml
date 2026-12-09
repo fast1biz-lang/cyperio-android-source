@@ -57,7 +57,10 @@
     <string name="cyperio_auto_sub">Picks the fastest server for you</string>
     <string name="cyperio_picked_sub">Your choice</string>
     <string name="cyperio_all_apps">All apps</string>
+    <string name="cyperio_apps_except">All apps except the chosen ones</string>
+    <string name="cyperio_apps_only">Only the chosen apps</string>
     <string name="cyperio_menu_details">Connection details</string>
+    <string name="cyperio_menu_apps">Choose apps (which use the VPN)</string>
     <string name="cyperio_messages_channel">Cyperio messages</string>
     <string name="cyperio_menu_support">Support</string>
     <string name="cyperio_st_buy_help">Buy a new package to connect again</string>
