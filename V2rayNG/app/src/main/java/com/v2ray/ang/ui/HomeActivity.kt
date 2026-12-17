@@ -29,10 +29,11 @@ import com.v2ray.ang.extension.toast
 import com.v2ray.ang.core.CoreServiceManager
 import com.v2ray.ang.dto.UrlContentRequest
 import com.v2ray.ang.dto.entities.SubscriptionCache
-import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.Language
 import com.v2ray.ang.enums.PermissionType
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.CyperioServers
+import com.v2ray.ang.handler.CyperioServers.Candidate
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
@@ -43,16 +44,11 @@ import com.v2ray.ang.util.Utils
 import com.v2ray.ang.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
-import java.net.InetSocketAddress
-import java.net.Socket
 import java.net.URL
 import kotlin.math.ceil
 import kotlin.math.max
@@ -65,15 +61,6 @@ import kotlin.math.max
 class HomeActivity : HelperBaseActivity() {
 
     private enum class State { OFF, CONNECTING, ON }
-
-    private data class Candidate(
-        val guid: String,
-        val country: String,
-        val viaIran: Boolean,
-        val host: String,
-        val port: Int,
-        var latencyMs: Long = -1
-    )
 
     private val mainViewModel: MainViewModel by viewModels()
     private var state = State.OFF
@@ -236,9 +223,11 @@ class HomeActivity : HelperBaseActivity() {
         super.onResume()
         refreshUsageSoon()   // customer looks at the screen: show current numbers
         healthJob?.cancel()
+        markSeen()
         healthJob = lifecycleScope.launch {
             while (isActive) {
                 delay(60_000)
+                markSeen()
                 refreshUsageSoon()
                 checkHealth()
             }
@@ -247,8 +236,12 @@ class HomeActivity : HelperBaseActivity() {
 
     override fun onPause() {
         healthJob?.cancel()
+        MmkvManager.encodeSettings(CyperioServers.KEY_UI_SEEN, 0L)   // background: CyperioWatchdog takes over
         super.onPause()
     }
+
+    /** While this screen is open it does the health checks itself; CyperioWatchdog (VPN process) stays out of the way. */
+    private fun markSeen() = MmkvManager.encodeSettings(CyperioServers.KEY_UI_SEEN, System.currentTimeMillis())
 
     /**
      * While this screen is open: does the tunnel still pass traffic? After two failures in a row
@@ -298,26 +291,13 @@ class HomeActivity : HelperBaseActivity() {
     }
 
     // ---------------------------------------------------------------- data
-    private fun currentSub(): SubscriptionCache? =
-        MmkvManager.decodeSubscriptions().firstOrNull { it.subscription.url.isNotBlank() }
+    private fun currentSub(): SubscriptionCache? = CyperioServers.currentSub()
 
     /** VLESS servers of the customer's subscription, with the country read from the server name. */
     private fun candidates(): List<Candidate> =
         cachedCandidates ?: loadCandidates().also { cachedCandidates = it }   // dropped in fillCountries(), i.e. after every list change
 
-    private fun loadCandidates(): List<Candidate> {
-        val sub = currentSub() ?: return emptyList()
-        return MmkvManager.decodeServerList(sub.guid).mapNotNull { guid ->
-            val p = MmkvManager.decodeServerConfig(guid) ?: return@mapNotNull null
-            if (p.configType != EConfigType.VLESS) return@mapNotNull null
-            val host = p.server ?: return@mapNotNull null
-            val port = p.serverPort?.toIntOrNull() ?: return@mapNotNull null
-            val label = p.remarks.substringAfter(" - ", p.remarks)
-            val m = Regex("^Iran to (.+?)(\\s*\\(|$)", RegexOption.IGNORE_CASE).find(label)
-            val place = m?.groupValues?.get(1) ?: label
-            Candidate(guid, COUNTRY_KEYS.firstOrNull { it.second.containsMatchIn(place) }?.first ?: place.trim(), m != null, host, port)
-        }
-    }
+    private fun loadCandidates(): List<Candidate> = CyperioServers.load()
 
     private fun countryName(country: String): String = when (country) {
         "Sweden" -> getString(R.string.cyperio_country_sweden)
@@ -1091,40 +1071,7 @@ class HomeActivity : HelperBaseActivity() {
         if (state == State.ON && !busy) lifecycleScope.launch { connect() }
     }
 
-    /** TCP connect time to every candidate; unreachable ones are dropped, the best one comes first. */
-    private suspend fun rank(country: String): List<Candidate> = coroutineScope {
-        // "automatic" never picks the Iranian-IP exit: that one is only for whoever asks for it by name
-        val all = candidates()
-        val pool = all.filter { if (country.isEmpty()) it.country != "Iran" else it.country == country }.ifEmpty { all }
-        pool.map { c ->
-            async(Dispatchers.IO) {
-                c.latencyMs = try {
-                    val t0 = System.currentTimeMillis()
-                    Socket().use { it.connect(InetSocketAddress(c.host, c.port), 2500) }
-                    max(1L, System.currentTimeMillis() - t0)
-                } catch (_: Exception) {
-                    -1
-                }
-            }
-        }.awaitAll()
-        // Latency in 100 ms steps: entries that answer about equally fast count as equal, and then
-        // the subscription order decides (the panel lists the entry with the faster line abroad first;
-        // sortedBy is stable and `pool` is in subscription order). From Iran the exit country matters
-        // more than a few ms to the entry server.
-        // exit countries, best first: the panel's order (X-Cyperio-Prefer) if it sent one, else the built-in one
-        val order = MmkvManager.decodeSettingsString(KEY_PREFER, "").orEmpty().split(",").map { it.trim() }
-            .filter { it.isNotEmpty() }.ifEmpty { IRAN_PREFERENCE }
-        // direct servers (customers outside Iran): the panel's order, unless a preferred one answers ~100 ms slower
-        val outOrder = MmkvManager.decodeSettingsString(KEY_PREFER_OUT, "").orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
-        pool.filter { it.latencyMs > 0 }.sortedBy { c ->
-            val pref = order.indexOf(c.country).let { if (it < 0) order.size else it }
-            if (!c.viaIran && country.isEmpty() && outOrder.isNotEmpty()) {
-                c.latencyMs / 100 * 100 + outOrder.indexOf(c.country).let { if (it < 0) outOrder.size else it } * 50
-            } else {
-                c.latencyMs / 100 * 100 + if (c.viaIran && country.isEmpty()) pref * 400 else 0
-            }
-        }
-    }
+    private suspend fun rank(country: String): List<Candidate> = CyperioServers.rank(country, candidates())
 
     private suspend fun waitRunning(want: Boolean, timeoutMs: Long): Boolean {
         var waited = 0L
@@ -1136,24 +1083,7 @@ class HomeActivity : HelperBaseActivity() {
         return false
     }
 
-    /** True if a request through the tunnel's local proxy reaches the internet. */
-    private suspend fun tunnelWorks(): Boolean = withContext(Dispatchers.IO) {
-        try {
-            HttpUtil.getUrlContentWithUserAgent(
-                UrlContentRequest(
-                    url = "https://www.gstatic.com/generate_204",
-                    timeout = 8000,
-                    httpPort = SettingsManager.getHttpPort(),
-                    proxyUsername = SettingsManager.getSocksUsername(),
-                    proxyPassword = SettingsManager.getSocksPassword()
-                )
-            )
-            true
-        } catch (e: Exception) {
-            LogUtil.w(AppConfig.TAG, "Cyperio: tunnel test failed: ${e.message}")
-            false
-        }
-    }
+    private suspend fun tunnelWorks(): Boolean = CyperioServers.tunnelWorks()
 
     private suspend fun connect() {
         if (busy) return
@@ -1197,7 +1127,7 @@ class HomeActivity : HelperBaseActivity() {
     }
 
     companion object {
-        private const val KEY_COUNTRY = "cyperio_country"
+        private const val KEY_COUNTRY = CyperioServers.KEY_COUNTRY
         private const val KEY_USED = "cyperio_used"
         private const val KEY_TOTAL = "cyperio_total"
         private const val KEY_EXPIRE = "cyperio_expire"
@@ -1207,20 +1137,10 @@ class HomeActivity : HelperBaseActivity() {
         private const val TV_PAIR_ORIGIN = "https://op1.cciacc.com"
         private const val KEY_LATEST = "cyperio_latest"
         private const val KEY_LATEST_FILE = "cyperio_latest_file"
-        private const val KEY_PREFER = "cyperio_prefer"
-        private const val KEY_PREFER_OUT = "cyperio_prefer_out"
+        private const val KEY_PREFER = CyperioServers.KEY_PREFER
+        private const val KEY_PREFER_OUT = CyperioServers.KEY_PREFER_OUT
         private const val KEY_SUPPORT = "cyperio_support"
         private const val KEY_BUY = "cyperio_buy"
         private const val KEY_NOTIF_ASKED = "cyperio_notif_asked"
-        private val IRAN_PREFERENCE = listOf("Bulgaria", "Sweden", "France", "Poland")
-        private val COUNTRY_KEYS = listOf(
-            "Sweden" to Regex("sweden", RegexOption.IGNORE_CASE),
-            "France" to Regex("france|finland", RegexOption.IGNORE_CASE),   // old "Finland" label exits in France
-            "Poland" to Regex("poland|canada", RegexOption.IGNORE_CASE),    // old "Canada" label exits in Poland
-            "USA" to Regex("\\busa?\\b|united states|america", RegexOption.IGNORE_CASE),
-            "Bulgaria" to Regex("bulgaria", RegexOption.IGNORE_CASE),
-            "Germany" to Regex("germany", RegexOption.IGNORE_CASE),
-            "Iran" to Regex("iran", RegexOption.IGNORE_CASE),
-        )
     }
 }

@@ -18,6 +18,7 @@ import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.extension.toastError
+import com.v2ray.ang.handler.CyperioWatchdog
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.NotificationManager
 import com.v2ray.ang.handler.SettingsManager
@@ -286,7 +287,46 @@ object CoreServiceManager {
 
         MessageUtil.sendMsg2UI(service, AppConfig.MSG_STATE_START_SUCCESS, "")
         NotificationManager.startSpeedNotification()
+        CyperioWatchdog.start(service)
         LogUtil.i(AppConfig.TAG, "StartCore-Manager: Core started successfully")
+    }
+
+    /**
+     * Cyperio: move a running tunnel to another server without taking the VPN down. Only the xray
+     * core restarts; the VPN interface and the hev tunnel stay up and keep talking to the same local
+     * socks port, so nothing goes around the tunnel during the swap. Not done where the core itself
+     * owns the TUN fd (old tun2socks mode) or in root mode: false there, the caller leaves it be.
+     */
+    @Synchronized
+    fun switchServer(guid: String): Boolean {
+        val service = getService() ?: return false
+        if (!coreController.isRunning) return false
+        if (SettingsManager.isRootMode() || (SettingsManager.isVpnMode() && !SettingsManager.isUsingHevTun())) return false
+        val config = MmkvManager.decodeServerConfig(guid) ?: return false
+        val previous = MmkvManager.getSelectServer()
+        MmkvManager.setSelectServer(guid)
+        val result = CoreConfigManager.getV2rayConfig(service, guid)
+        if (!result.status) {
+            previous?.let { MmkvManager.setSelectServer(it) }
+            return false
+        }
+        LogUtil.i(AppConfig.TAG, "Cyperio: switching the running tunnel to ${config.remarks}")
+        try {
+            coreController.stopLoop()
+            coreController.startLoop(result.content, 0)
+        } catch (e: Exception) {
+            LogUtil.e(AppConfig.TAG, "Cyperio: server switch failed", e)
+        }
+        if (!coreController.isRunning) {
+            // never leave the VPN up with no core behind it: take it down like a normal stop
+            LogUtil.e(AppConfig.TAG, "Cyperio: core did not start after the switch, stopping")
+            serviceControl?.get()?.stopService()
+            return false
+        }
+        currentConfig = config
+        NotificationManager.showNotification(currentConfig)
+        NotificationManager.startSpeedNotification()
+        return true
     }
 
     /**
@@ -295,6 +335,7 @@ object CoreServiceManager {
      * @return True if the core was stopped successfully, false otherwise.
      */
     fun stopCoreLoop(): Boolean {
+        CyperioWatchdog.stop()
         val service = getService() ?: return false
 
         if (coreController.isRunning) {

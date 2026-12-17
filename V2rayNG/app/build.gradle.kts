@@ -12,8 +12,8 @@ android {
         applicationId = "com.cyperio.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 769
-        versionName = "1.4.9"
+        versionCode = 771
+        versionName = "1.5.0"
         multiDexEnabled = true
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
@@ -76,7 +76,8 @@ android {
             // 764: Android TV pairs with a 6-digit code from the panel (tv_pair.py), local-network page as fallback
             // 765: no crash on TVs without the system "allow VPN" screen (message instead)
             // 766: subscription servers show no address and have no share / edit / export
-            versionCode = 768
+            // 770: background watchdog moves a dead tunnel to another server (CyperioWatchdog)
+            versionCode = 770
         }
     }
 
