@@ -69,6 +69,8 @@
     <string name="cyperio_menu_app_update">Update the app</string>
     <string name="cyperio_update_notice">A new Cyperio version (%1$s) is ready - tap to install</string>
     <string name="cyperio_update_downloading">Downloading the new version; the installer opens when it is done</string>
+    <string name="cyperio_update_progress">Downloading the new version… %1$s</string>
+    <string name="cyperio_update_failed">The download failed; opening the download page</string>
     <string name="cyperio_up_to_date">You have the newest version (%1$s)</string>
     <string name="cyperio_menu_buy">Buy / renew</string>
     <string name="cyperio_warn_buy"> - tap here to buy a package</string>

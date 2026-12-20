@@ -1,6 +1,8 @@
 package com.v2ray.ang.handler
 
+import android.app.Activity
 import android.content.Context
+import java.io.File
 
 /**
  * Cyperio, Google Play build: the app never updates itself - Google Play does that. The panel still sends
@@ -12,7 +14,9 @@ object CyperioUpdate {
 
     fun offer(context: Context, offered: String) {}
 
-    fun download(context: Context, subUrl: String): Boolean = false
+    suspend fun fetch(context: Context, subUrl: String, progress: (Int) -> Unit): File? = null
 
-    fun install(context: Context, id: Long) {}
+    fun installFile(activity: Activity, file: File) {}
+
+    fun resumePending(activity: Activity) {}
 }

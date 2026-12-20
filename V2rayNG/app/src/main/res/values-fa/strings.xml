@@ -68,6 +68,8 @@
     <string name="cyperio_menu_app_update">به‌روزرسانی نرم‌افزار</string>
     <string name="cyperio_update_notice">نسخهٔ تازهٔ Cyperio (%1$s) آماده است؛ برای نصب بزنید</string>
     <string name="cyperio_update_downloading">دانلود نسخهٔ تازه شروع شد؛ بعد از پایان، صفحهٔ نصب باز می‌شود</string>
+    <string name="cyperio_update_progress">در حال دانلود نسخهٔ تازه… %1$s</string>
+    <string name="cyperio_update_failed">دانلود نسخهٔ تازه نشد؛ صفحهٔ دانلود باز می‌شود</string>
     <string name="cyperio_up_to_date">آخرین نسخه را دارید (%1$s)</string>
     <string name="cyperio_menu_buy">خرید / تمدید اشتراک</string>
     <string name="cyperio_warn_buy"> — برای خرید بسته اینجا بزنید</string>

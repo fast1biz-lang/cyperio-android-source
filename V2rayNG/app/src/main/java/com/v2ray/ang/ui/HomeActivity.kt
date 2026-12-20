@@ -204,8 +204,6 @@ class HomeActivity : HelperBaseActivity() {
         mainViewModel.initAssets(assets)
         SubscriptionUpdater.sync()
         checkAndRequestPermission(PermissionType.POST_NOTIFICATIONS) {}
-        if (!BuildConfig.STORE_BUILD) ContextCompat.registerReceiver(this, downloadDone,
-            android.content.IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED)
         handleUpdateTap(intent)
 
         fillCountries()
@@ -222,6 +220,7 @@ class HomeActivity : HelperBaseActivity() {
     override fun onResume() {
         super.onResume()
         refreshUsageSoon()   // customer looks at the screen: show current numbers
+        com.v2ray.ang.handler.CyperioUpdate.resumePending(this)   // back from "allow installs from Cyperio"
         healthJob?.cancel()
         markSeen()
         healthJob = lifecycleScope.launch {
@@ -570,16 +569,31 @@ class HomeActivity : HelperBaseActivity() {
         if (has) updateText.text = getString(R.string.cyperio_update, MmkvManager.decodeSettingsString(KEY_LATEST, ""))
     }
 
-    /** Downloads the new version with the system download manager; the installer opens when it is done. */
+    private var updateJob: kotlinx.coroutines.Job? = null
+
+    /** Downloads the new version (progress on the banner); the installer opens when it is done. */
     private fun openUpdate() {
         val url = currentSub()?.subscription?.url ?: return
         val i = url.indexOf("/sub/")
         if (i < 0 || !updateAvailable()) return
-        if (com.v2ray.ang.handler.CyperioUpdate.download(this, url)) {
+        if (updateJob?.isActive == true) {
             toast(R.string.cyperio_update_downloading)
             return
         }
-        Utils.openUri(this, url.substring(0, i) + "/dl/" + MmkvManager.decodeSettingsString(KEY_LATEST_FILE, ""))
+        toast(R.string.cyperio_update_downloading)
+        updateJob = lifecycleScope.launch {
+            val file = com.v2ray.ang.handler.CyperioUpdate.fetch(applicationContext, url) { pct ->
+                runOnUiThread {
+                    updateText.text = getString(R.string.cyperio_update_progress, if (pct >= 0) "$pct%" else "…")
+                }
+            }
+            showUpdate()
+            if (file != null) com.v2ray.ang.handler.CyperioUpdate.installFile(this@HomeActivity, file)
+            else if (!BuildConfig.STORE_BUILD) {
+                toast(R.string.cyperio_update_failed)
+                Utils.openUri(this@HomeActivity, url.substring(0, i) + "/dl/" + MmkvManager.decodeSettingsString(KEY_LATEST_FILE, ""))
+            }
+        }
     }
 
     /** Menu "update the app": ask the panel now, then download or say this is the newest version. */
@@ -588,13 +602,6 @@ class HomeActivity : HelperBaseActivity() {
             refresh(announce = true)
             if (updateAvailable()) openUpdate()
             else toast(getString(R.string.cyperio_up_to_date, BuildConfig.VERSION_NAME))
-        }
-    }
-
-    private val downloadDone = object : android.content.BroadcastReceiver() {
-        override fun onReceive(context: android.content.Context, intent: Intent) {
-            val id = intent.getLongExtra(android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
-            com.v2ray.ang.handler.CyperioUpdate.install(this@HomeActivity, id)
         }
     }
 
@@ -613,7 +620,6 @@ class HomeActivity : HelperBaseActivity() {
 
     override fun onDestroy() {
         stopTvPairing()
-        try { unregisterReceiver(downloadDone) } catch (e: Exception) { }
         super.onDestroy()
     }
 

@@ -1,7 +1,7 @@
 package com.v2ray.ang.handler
 
 import android.Manifest
-import android.app.DownloadManager
+import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -10,20 +10,30 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.HomeActivity
 import com.v2ray.ang.util.LogUtil
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Credentials
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.util.concurrent.TimeUnit
 import kotlin.math.max
 
 /**
  * Cyperio: new app versions. The panel offers them in the X-Cyperio-Update header of the subscription
  * ("android-<abi>=<version>,<file>; android=<version>,<file>"). A newer version is announced once as a
- * notification (tap = download), and is downloaded with the system DownloadManager, because some phones have
+ * notification (tap = download), and is downloaded by the app itself (fetch), because some phones have
  * no browser that opens links from other apps. When the download ends the installer is opened.
  */
 object CyperioUpdate {
@@ -31,7 +41,6 @@ object CyperioUpdate {
     const val KEY_LATEST_FILE = "cyperio_latest_file"
     const val EXTRA_UPDATE = "cyperio_update"
     private const val KEY_NOTIFIED = "cyperio_update_notified"
-    private const val KEY_DOWNLOAD = "cyperio_update_download"
     private const val CHANNEL = "cyperio_messages"
     private const val NOTIFY_ID = 7_000_001
 
@@ -89,39 +98,102 @@ object CyperioUpdate {
         return true
     }
 
-    /** Start downloading the offered version (subUrl = the customer's link: the file is on the same panel). */
-    fun download(context: Context, subUrl: String): Boolean {
+    private const val KEY_PENDING = "cyperio_update_pending"
+
+    /**
+     * Download the offered version into the app cache (subUrl = the customer's link: the file is on the same panel).
+     * Not the system DownloadManager: its job runs under our uid, which is excluded from our own VPN, so while the
+     * VPN is on Android never starts it. Tries the local xray HTTP port first (through the tunnel, as everything
+     * else on the phone), then a direct connection. progress gets 0..100 (-1 = size unknown). Null = failed.
+     */
+    suspend fun fetch(context: Context, subUrl: String, progress: (Int) -> Unit): File? = withContext(Dispatchers.IO) {
         val version = MmkvManager.decodeSettingsString(KEY_LATEST, "").orEmpty()
         val file = MmkvManager.decodeSettingsString(KEY_LATEST_FILE, "").orEmpty()
         val i = subUrl.indexOf("/sub/")
-        if (i < 0 || file.isEmpty() || !isNewer(version)) return false
+        if (i < 0 || file.isEmpty() || !isNewer(version)) return@withContext null
         (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIFY_ID)
+        val url = subUrl.substring(0, i) + "/dl/" + file
+        val dir = File(context.cacheDir, "update").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }   // older downloads
+        val out = File(dir, "Cyperio-$version.apk")
+        for (port in listOf(SettingsManager.getHttpPort(), 0)) {
+            if (get(url, port, out, progress)) return@withContext out
+        }
+        null
+    }
+
+    private fun get(url: String, port: Int, out: File, progress: (Int) -> Unit): Boolean {
+        val b = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
+        val user = SettingsManager.getSocksUsername()
+        val pass = SettingsManager.getSocksPassword()
+        if (port != 0) {
+            b.proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", port)))
+            if (!user.isNullOrBlank() && !pass.isNullOrBlank()) b.proxyAuthenticator { _, r ->
+                if (r.request.header("Proxy-Authorization") != null) null
+                else r.request.newBuilder().header("Proxy-Authorization", Credentials.basic(user, pass)).build()
+            }
+        }
+        val tmp = File(out.path + ".part")
         return try {
-            val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            val req = DownloadManager.Request(Uri.parse(subUrl.substring(0, i) + "/dl/" + file))
-                .setTitle("Cyperio $version")
-                .setMimeType("application/vnd.android.package-archive")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Cyperio-$version.apk")
-                .addRequestHeader("User-Agent", "Cyperio-Android/${BuildConfig.VERSION_NAME}")
-            MmkvManager.encodeSettings(KEY_DOWNLOAD, dm.enqueue(req))
+            val req = Request.Builder().url(url).header("User-Agent", "Cyperio-Android/${BuildConfig.VERSION_NAME}").build()
+            b.build().newCall(req).execute().use { r ->
+                if (!r.isSuccessful) throw IllegalStateException("http ${r.code}")
+                val body = r.body ?: throw IllegalStateException("no body")
+                val total = body.contentLength()
+                var done = 0L
+                var shown = -2
+                body.byteStream().use { input ->
+                    tmp.outputStream().use { output ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            output.write(buf, 0, n)
+                            done += n
+                            val pct = if (total > 0) (done * 100 / total).toInt() else -1
+                            if (pct != shown) { shown = pct; progress(pct) }
+                        }
+                    }
+                }
+                if (total > 0 && done != total) throw IllegalStateException("short read $done/$total")
+            }
+            if (!tmp.renameTo(out)) throw IllegalStateException("rename failed")
             true
         } catch (e: Exception) {
-            LogUtil.e(AppConfig.TAG, "Cyperio: update download failed", e)
+            LogUtil.w(AppConfig.TAG, "Cyperio: update download via ${if (port != 0) "tunnel" else "direct"} failed: ${e.message}")
+            tmp.delete()
             false
         }
     }
 
-    /** Download finished (DownloadManager broadcast): open the installer if it was our update. */
-    fun install(context: Context, id: Long) {
-        if (id != MmkvManager.decodeSettingsLong(KEY_DOWNLOAD, -1L)) return
+    /** Open the installer for a downloaded file. The first time Android asks to allow installs from Cyperio:
+     *  the settings screen opens and resumePending() continues when the customer comes back. */
+    fun installFile(activity: Activity, file: File) {
         try {
-            val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            val uri = dm.getUriForDownloadedFile(id) ?: return
-            context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
+                MmkvManager.encodeSettings(KEY_PENDING, file.path)
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.packageName)))
+                return
+            }
+            MmkvManager.encodeSettings(KEY_PENDING, "")
+            val uri = FileProvider.getUriForFile(activity, BuildConfig.APPLICATION_ID + ".cache", file)
+            activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         } catch (e: Exception) {
             LogUtil.e(AppConfig.TAG, "Cyperio: opening the installer failed", e)
         }
+    }
+
+    /** Back from the "install unknown apps" screen (onResume): open the installer if it was allowed. */
+    fun resumePending(activity: Activity) {
+        val path = MmkvManager.decodeSettingsString(KEY_PENDING, "").orEmpty()
+        if (path.isEmpty()) return
+        val file = File(path)
+        if (!file.exists()) { MmkvManager.encodeSettings(KEY_PENDING, ""); return }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
+            MmkvManager.encodeSettings(KEY_PENDING, "")   // not allowed: the banner stays, a tap asks again
+            return
+        }
+        installFile(activity, file)
     }
 }
