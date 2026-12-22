@@ -305,6 +305,7 @@ class HomeActivity : HelperBaseActivity() {
         "Bulgaria" -> getString(R.string.cyperio_country_bulgaria)
         "USA" -> getString(R.string.cyperio_country_usa)
         "Germany" -> getString(R.string.cyperio_country_germany)
+        "England" -> getString(R.string.cyperio_country_england)
         "Iran" -> getString(R.string.cyperio_country_iran)
         else -> country
     }
@@ -325,6 +326,7 @@ class HomeActivity : HelperBaseActivity() {
         "Bulgaria" -> R.drawable.cy_flag_bulgaria
         "USA" -> R.drawable.cy_flag_usa
         "Germany" -> R.drawable.cy_flag_germany
+        "England" -> R.drawable.cy_flag_england
         "Iran" -> R.drawable.cy_flag_iran
         else -> R.drawable.cy_flag_globe
     }

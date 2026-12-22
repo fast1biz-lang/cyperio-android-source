@@ -40,6 +40,7 @@
     <string name="cyperio_country_bulgaria">Bulgaria</string>
     <string name="cyperio_country_usa">USA</string>
     <string name="cyperio_country_germany">Germany</string>
+    <string name="cyperio_country_england">England</string>
     <string name="cyperio_country_iran">Iran</string>
     <string name="cyperio_st_quota">Your data for this month is used up</string>
     <string name="cyperio_st_expired">Your subscription has ended</string>

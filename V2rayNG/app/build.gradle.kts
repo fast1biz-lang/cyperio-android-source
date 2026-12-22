@@ -12,8 +12,8 @@ android {
         applicationId = "com.cyperio.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 772
-        versionName = "1.5.1"
+        versionCode = 773
+        versionName = "1.5.2"
         multiDexEnabled = true
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')

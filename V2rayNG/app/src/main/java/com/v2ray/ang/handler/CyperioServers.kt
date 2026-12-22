@@ -35,6 +35,7 @@ object CyperioServers {
         "USA" to Regex("\\busa?\\b|united states|america", RegexOption.IGNORE_CASE),
         "Bulgaria" to Regex("bulgaria", RegexOption.IGNORE_CASE),
         "Germany" to Regex("germany", RegexOption.IGNORE_CASE),
+        "England" to Regex("england|united kingdom|\\buk\\b", RegexOption.IGNORE_CASE),
         "Iran" to Regex("iran", RegexOption.IGNORE_CASE),
     )
 
