@@ -307,7 +307,9 @@ class HomeActivity : HelperBaseActivity() {
         "Germany" -> getString(R.string.cyperio_country_germany)
         "England" -> getString(R.string.cyperio_country_england)
         "Iran" -> getString(R.string.cyperio_country_iran)
-        else -> country
+        else -> CyperioServers.COUNTRIES.firstOrNull { it.key == country }?.let {
+            if (resources.configuration.locales[0].language == "fa") it.fa else it.key
+        } ?: country
     }
 
     /** Called after every change of the server list. */
@@ -331,6 +333,31 @@ class HomeActivity : HelperBaseActivity() {
         else -> R.drawable.cy_flag_globe
     }
 
+    /** Our own drawing if there is one, else the system's flag emoji, else the globe. */
+    private fun showFlag(view: ImageView, country: String) {
+        val res = flagRes(country)
+        val bitmap = if (res == R.drawable.cy_flag_globe && country.isNotEmpty()) flagBitmap(country) else null
+        if (bitmap != null) view.setImageBitmap(bitmap) else view.setImageResource(res)
+    }
+
+    private fun flagBitmap(country: String): android.graphics.Bitmap? {
+        val flag = CyperioServers.COUNTRIES.firstOrNull { it.key == country }?.flag ?: return null
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 96f }
+        if (!paint.hasGlyph(flag)) return null
+        val box = android.graphics.Rect().also { paint.getTextBounds(flag, 0, flag.length, it) }
+        if (box.isEmpty) return null
+        val whole = android.graphics.Bitmap.createBitmap(box.width(), box.height(), android.graphics.Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(whole).drawText(flag, -box.left.toFloat(), -box.top.toFloat(), paint)
+        // the glyph has empty margins; without them the flag is as large as our own drawings
+        val w = whole.width
+        val h = whole.height
+        val px = IntArray(w * h).also { whole.getPixels(it, 0, w, 0, 0, w, h) }
+        val rows = (0 until h).filter { y -> (0 until w).any { x -> px[y * w + x] ushr 24 > 128 } }
+        val cols = (0 until w).filter { x -> (0 until h).any { y -> px[y * w + x] ushr 24 > 128 } }
+        if (rows.isEmpty() || cols.isEmpty()) return null
+        return android.graphics.Bitmap.createBitmap(whole, cols.first(), rows.first(), cols.last() - cols.first() + 1, rows.last() - rows.first() + 1)
+    }
+
     /** The country card: the connected country while connected, otherwise the customer's choice. */
     private fun showCountry() {
         val connected = if (state == State.ON) {
@@ -339,7 +366,7 @@ class HomeActivity : HelperBaseActivity() {
             null
         }
         val country = connected ?: MmkvManager.decodeSettingsString(KEY_COUNTRY, "").orEmpty()
-        flagImage.setImageResource(flagRes(country))
+        showFlag(flagImage, country)
         countryNameText.text = if (country.isEmpty()) getString(R.string.cyperio_auto_short) else countryName(country)
         countrySubText.setText(
             when {
@@ -396,7 +423,7 @@ class HomeActivity : HelperBaseActivity() {
                 setOnClickListener { popup.dismiss(); onCountryPicked(i) }
             }
             row.addView(ImageView(this).apply {
-                setImageResource(flagRes(c))
+                showFlag(this, c)
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }, android.widget.LinearLayout.LayoutParams(px(34), px(22)))
             row.addView(TextView(this).apply {

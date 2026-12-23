@@ -1,0 +1,256 @@
+AD|Andorra|آندورا|andorra
+AE|UAE|امارات|uae,united arab emirates,emirates,dubai
+AF|Afghanistan|افغانستان|afghanistan
+AG|Antigua & Barbuda|آنتیگوا و باربودا|antigua & barbuda,antigua and barbuda
+AI|Anguilla|آنگویلا|anguilla
+AL|Albania|آلبانی|albania
+AM|Armenia|ارمنستان|armenia
+AO|Angola|آنگولا|angola
+AQ|Antarctica|جنوبگان|antarctica
+AR|Argentina|آرژانتین|argentina
+AS|American Samoa|ساموآی امریکا|american samoa
+AT|Austria|اتریش|austria
+AU|Australia|استرالیا|australia
+AW|Aruba|آروبا|aruba
+AX|Aland Islands|جزایر آلاند|aland islands
+AZ|Azerbaijan|جمهوری آذربایجان|azerbaijan
+BA|Bosnia|بوسنی|bosnia
+BB|Barbados|باربادوس|barbados
+BD|Bangladesh|بنگلادش|bangladesh
+BE|Belgium|بلژیک|belgium
+BF|Burkina Faso|بورکینافاسو|burkina faso
+BG|Bulgaria|بلغارستان|bulgaria
+BH|Bahrain|بحرین|bahrain
+BI|Burundi|بوروندی|burundi
+BJ|Benin|بنین|benin
+BL|St. Barthelemy|سن بارتلمی|barthelemy
+BM|Bermuda|برمودا|bermuda
+BN|Brunei|برونئی|brunei
+BO|Bolivia|بولیوی|bolivia
+BQ|Caribbean Netherlands|جزایر کارائیب هلند|caribbean netherlands
+BR|Brazil|برزیل|brazil
+BS|Bahamas|باهاما|bahamas
+BT|Bhutan|بوتان|bhutan
+BV|Bouvet Island|جزیرهٔ بووه|bouvet island
+BW|Botswana|بوتسوانا|botswana
+BY|Belarus|بلاروس|belarus
+BZ|Belize|بلیز|belize
+CA|Canada|کانادا|canada
+CC|Cocos (Keeling) Islands|جزایر کوکوس|cocos (keeling) islands
+CD|DR Congo|کنگو - کینشاسا|dr congo,congo kinshasa
+CF|Central African Republic|جمهوری افریقای مرکزی|central african republic
+CG|Congo|کنگو - برازویل|congo
+CH|Switzerland|سوئیس|switzerland
+CI|Ivory Coast|ساحل عاج|ivory coast
+CK|Cook Islands|جزایر کوک|cook islands
+CL|Chile|شیلی|chile
+CM|Cameroon|کامرون|cameroon
+CN|China|چین|china
+CO|Colombia|کلمبیا|colombia
+CR|Costa Rica|کاستاریکا|costa rica
+CU|Cuba|کوبا|cuba
+CV|Cape Verde|کیپ‌ورد|cape verde
+CW|Curacao|کوراسائو|curacao
+CX|Christmas Island|جزیرهٔ کریسمس|christmas island
+CY|Cyprus|قبرس|cyprus
+CZ|Czechia|چک|czechia,czech republic,czech
+DE|Germany|آلمان|germany
+DJ|Djibouti|جیبوتی|djibouti
+DK|Denmark|دانمارک|denmark
+DM|Dominica|دومینیکا|dominica
+DO|Dominican Republic|جمهوری دومینیکن|dominican republic
+DY|Benin|بنین|benin
+DZ|Algeria|الجزایر|algeria
+EC|Ecuador|اکوادور|ecuador
+EE|Estonia|استونی|estonia
+EG|Egypt|مصر|egypt
+EH|Western Sahara|صحرای غربی|western sahara
+ER|Eritrea|اریتره|eritrea
+ES|Spain|اسپانیا|spain
+ET|Ethiopia|اتیوپی|ethiopia
+FI|Finland|فنلاند|finland
+FJ|Fiji|فیجی|fiji
+FK|Falkland Islands|جزایر فالکلند|falkland islands
+FM|Micronesia|میکرونزی|micronesia
+FO|Faroe Islands|جزایر فارو|faroe islands
+FR|France|فرانسه|france
+GA|Gabon|گابن|gabon
+GB|England|انگلیس|england,united kingdom,uk,britain
+GD|Grenada|گرنادا|grenada
+GE|Georgia|گرجستان|georgia
+GF|French Guiana|گویان فرانسه|french guiana
+GG|Guernsey|گرنزی|guernsey
+GH|Ghana|غنا|ghana
+GI|Gibraltar|جبل‌الطارق|gibraltar
+GL|Greenland|گرینلند|greenland
+GM|Gambia|گامبیا|gambia
+GN|Guinea|گینه|guinea
+GP|Guadeloupe|گوادلوپ|guadeloupe
+GQ|Equatorial Guinea|گینهٔ استوایی|equatorial guinea
+GR|Greece|یونان|greece
+GS|South Georgia & South Sandwich Islands|جورجیای جنوبی و جزایر ساندویچ جنوبی|south georgia & south sandwich islands,south georgia and south sandwich islands
+GT|Guatemala|گواتمالا|guatemala
+GU|Guam|گوام|guam
+GW|Guinea-Bissau|گینهٔ بیسائو|guinea-bissau
+GY|Guyana|گویان|guyana
+HK|Hong Kong|هنگ‌کنگ|hong kong,hongkong
+HM|Heard & McDonald Islands|هرد و جزایر مک‌دونالد|heard & mcdonald islands,heard and mcdonald islands
+HN|Honduras|هندوراس|honduras
+HR|Croatia|کرواسی|croatia
+HT|Haiti|هائیتی|haiti
+HU|Hungary|مجارستان|hungary
+HV|Burkina Faso|بورکینافاسو|burkina faso
+ID|Indonesia|اندونزی|indonesia
+IE|Ireland|ایرلند|ireland
+IL|Israel|اسرائیل|israel
+IM|Isle of Man|جزیرهٔ من|isle of man
+IN|India|هند|india
+IO|British Indian Ocean Territory|قلمرو بریتانیا در اقیانوس هند|british indian ocean territory
+IQ|Iraq|عراق|iraq
+IR|Iran|ایران|iran
+IS|Iceland|ایسلند|iceland
+IT|Italy|ایتالیا|italy
+JE|Jersey|جرزی|jersey
+JM|Jamaica|جامائیکا|jamaica
+JO|Jordan|اردن|jordan
+JP|Japan|ژاپن|japan
+KE|Kenya|کنیا|kenya
+KG|Kyrgyzstan|قرقیزستان|kyrgyzstan
+KH|Cambodia|کامبوج|cambodia
+KI|Kiribati|کیریباتی|kiribati
+KM|Comoros|کومور|comoros
+KN|St. Kitts & Nevis|سنت کیتس و نویس|st. kitts & nevis,st. kitts and nevis
+KP|North Korea|کرهٔ شمالی|north korea
+KR|South Korea|کرهٔ جنوبی|south korea,korea
+KW|Kuwait|کویت|kuwait
+KY|Cayman Islands|جزایر کِیمن|cayman islands
+KZ|Kazakhstan|قزاقستان|kazakhstan
+LA|Laos|لائوس|laos
+LB|Lebanon|لبنان|lebanon
+LC|St. Lucia|سنت لوسیا|st. lucia
+LI|Liechtenstein|لیختن‌اشتاین|liechtenstein
+LK|Sri Lanka|سری‌لانکا|sri lanka
+LR|Liberia|لیبریا|liberia
+LS|Lesotho|لسوتو|lesotho
+LT|Lithuania|لیتوانی|lithuania
+LU|Luxembourg|لوکزامبورگ|luxembourg
+LV|Latvia|لتونی|latvia
+LY|Libya|لیبی|libya
+MA|Morocco|مراکش|morocco
+MC|Monaco|موناکو|monaco
+MD|Moldova|مولداوی|moldova
+ME|Montenegro|مونته‌نگرو|montenegro
+MF|St. Martin|سنت مارتین|st. martin
+MG|Madagascar|ماداگاسکار|madagascar
+MH|Marshall Islands|جزایر مارشال|marshall islands
+MK|North Macedonia|مقدونیهٔ شمالی|north macedonia,macedonia
+ML|Mali|مالی|mali
+MM|Myanmar|میانمار|myanmar,burma
+MN|Mongolia|مغولستان|mongolia
+MO|Macau|ماکائو|macau,macao
+MP|Northern Mariana Islands|جزایر ماریانای شمالی|northern mariana islands
+MQ|Martinique|مارتینیک|martinique
+MR|Mauritania|موریتانی|mauritania
+MS|Montserrat|مونت‌سرات|montserrat
+MT|Malta|مالت|malta
+MU|Mauritius|موریس|mauritius
+MV|Maldives|مالدیو|maldives
+MW|Malawi|مالاوی|malawi
+MX|Mexico|مکزیک|mexico
+MY|Malaysia|مالزی|malaysia
+MZ|Mozambique|موزامبیک|mozambique
+NA|Namibia|نامیبیا|namibia
+NC|New Caledonia|کالدونیای جدید|new caledonia
+NE|Niger|نیجر|niger
+NF|Norfolk Island|جزیرهٔ نورفولک|norfolk island
+NG|Nigeria|نیجریه|nigeria
+NH|Vanuatu|وانواتو|vanuatu
+NI|Nicaragua|نیکاراگوئه|nicaragua
+NL|Netherlands|هلند|netherlands,holland
+NO|Norway|نروژ|norway
+NP|Nepal|نپال|nepal
+NR|Nauru|نائورو|nauru
+NU|Niue|نیوئه|niue
+NZ|New Zealand|نیوزیلند|new zealand
+OM|Oman|عمان|oman
+PA|Panama|پاناما|panama
+PE|Peru|پرو|peru
+PF|French Polynesia|پلی‌نزی فرانسه|french polynesia
+PG|Papua New Guinea|پاپوا گینهٔ نو|papua new guinea
+PH|Philippines|فیلیپین|philippines
+PK|Pakistan|پاکستان|pakistan
+PL|Poland|لهستان|poland
+PM|St. Pierre & Miquelon|سن پیر و میکلن|st. pierre & miquelon,st. pierre and miquelon
+PN|Pitcairn Islands|جزایر پیت‌کرن|pitcairn islands
+PR|Puerto Rico|پورتوریکو|puerto rico
+PS|Palestine|فلسطین|palestine
+PT|Portugal|پرتغال|portugal
+PW|Palau|پالائو|palau
+PY|Paraguay|پاراگوئه|paraguay
+QA|Qatar|قطر|qatar
+RE|Reunion|رئونیون|reunion
+RH|Zimbabwe|زیمبابوه|zimbabwe
+RO|Romania|رومانی|romania
+RS|Serbia|صربستان|serbia
+RU|Russia|روسیه|russia
+RW|Rwanda|رواندا|rwanda
+SA|Saudi Arabia|عربستان سعودی|saudi arabia
+SB|Solomon Islands|جزایر سلیمان|solomon islands
+SC|Seychelles|سیشل|seychelles
+SD|Sudan|سودان|sudan
+SE|Sweden|سوئد|sweden
+SG|Singapore|سنگاپور|singapore
+SH|St. Helena|سنت هلن|st. helena
+SI|Slovenia|اسلوونی|slovenia
+SJ|Svalbard & Jan Mayen|سوالبارد و یان ماین|svalbard & jan mayen,svalbard and jan mayen
+SK|Slovakia|اسلواکی|slovakia
+SL|Sierra Leone|سیرالئون|sierra leone
+SM|San Marino|سان‌مارینو|san marino
+SN|Senegal|سنگال|senegal
+SO|Somalia|سومالی|somalia
+SR|Suriname|سورینام|suriname
+SS|South Sudan|سودان جنوبی|south sudan
+ST|Sao Tome|سائوتومه و پرینسیپ|sao tome
+SV|El Salvador|السالوادور|el salvador
+SX|Sint Maarten|سنت مارتن|sint maarten
+SY|Syria|سوریه|syria
+SZ|Eswatini|اسواتینی|eswatini
+TC|Turks & Caicos Islands|جزایر تورکس و کایکوس|turks & caicos islands,turks and caicos islands
+TD|Chad|چاد|chad
+TF|French Southern Territories|سرزمین‌های جنوبی فرانسه|french southern territories
+TG|Togo|توگو|togo
+TH|Thailand|تایلند|thailand
+TJ|Tajikistan|تاجیکستان|tajikistan
+TK|Tokelau|توکلائو|tokelau
+TL|Timor-Leste|تیمور-لسته|timor-leste
+TM|Turkmenistan|ترکمنستان|turkmenistan
+TN|Tunisia|تونس|tunisia
+TO|Tonga|تونگا|tonga
+TR|Turkey|ترکیه|turkey,türkiye,turkiye
+TT|Trinidad & Tobago|ترینیداد و توباگو|trinidad & tobago,trinidad and tobago
+TV|Tuvalu|تووالو|tuvalu
+TW|Taiwan|تایوان|taiwan
+TZ|Tanzania|تانزانیا|tanzania
+UA|Ukraine|اوکراین|ukraine
+UG|Uganda|اوگاندا|uganda
+UM|U.S. Outlying Islands|جزایر دورافتادهٔ ایالات متحده|u.s. outlying islands
+US|USA|آمریکا|usa,us,united states,america
+UY|Uruguay|اروگوئه|uruguay
+UZ|Uzbekistan|ازبکستان|uzbekistan
+VA|Vatican City|واتیکان|vatican city
+VC|St. Vincent & Grenadines|سنت وینسنت و گرنادین|st. vincent & grenadines,st. vincent and grenadines
+VD|Vietnam|ویتنام|vietnam
+VE|Venezuela|ونزوئلا|venezuela
+VG|British Virgin Islands|جزایر ویرجین بریتانیا|british virgin islands
+VI|U.S. Virgin Islands|جزایر ویرجین ایالات متحده|u.s. virgin islands
+VN|Vietnam|ویتنام|vietnam,viet nam
+VU|Vanuatu|وانواتو|vanuatu
+WF|Wallis & Futuna|والیس و فوتونا|wallis & futuna,wallis and futuna
+WS|Samoa|ساموآ|samoa
+XK|Kosovo|کوزوو|kosovo
+YD|Yemen|یمن|yemen
+YE|Yemen|یمن|yemen
+YT|Mayotte|مایوت|mayotte
+ZA|South Africa|افریقای جنوبی|south africa
+ZM|Zambia|زامبیا|zambia
+ZW|Zimbabwe|زیمبابوه|zimbabwe

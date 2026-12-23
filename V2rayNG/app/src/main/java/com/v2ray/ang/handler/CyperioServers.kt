@@ -1,5 +1,6 @@
 package com.v2ray.ang.handler
 
+import com.v2ray.ang.AngApplication
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.UrlContentRequest
 import com.v2ray.ang.dto.entities.SubscriptionCache
@@ -28,16 +29,29 @@ object CyperioServers {
     const val KEY_UI_SEEN = "cyperio_ui_seen"
 
     val IRAN_PREFERENCE = listOf("Bulgaria", "Sweden", "France", "Poland")
-    val COUNTRY_KEYS = listOf(
-        "Sweden" to Regex("sweden", RegexOption.IGNORE_CASE),
-        "France" to Regex("france|finland", RegexOption.IGNORE_CASE),   // old "Finland" label exits in France
-        "Poland" to Regex("poland|canada", RegexOption.IGNORE_CASE),    // old "Canada" label exits in Poland
-        "USA" to Regex("\\busa?\\b|united states|america", RegexOption.IGNORE_CASE),
-        "Bulgaria" to Regex("bulgaria", RegexOption.IGNORE_CASE),
-        "Germany" to Regex("germany", RegexOption.IGNORE_CASE),
-        "England" to Regex("england|united kingdom|\\buk\\b", RegexOption.IGNORE_CASE),
-        "Iran" to Regex("iran", RegexOption.IGNORE_CASE),
-    )
+    /** One line of assets/cyperio_countries.txt (made by tools/make_countries.js, shared by all three apps). */
+    data class Country(val code: String, val key: String, val fa: String, val words: Regex) {
+        /** 🇹🇷 from "TR" */
+        val flag: String get() = code.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+    }
+
+    val COUNTRIES: List<Country> by lazy {
+        try {
+            AngApplication.application.assets.open("cyperio_countries.txt").bufferedReader().useLines { lines ->
+                lines.map { it.split("|") }.filter { it.size == 4 }.map { p ->
+                    val words = p[3].split(",").joinToString("|") { Regex.escape(it) }
+                    Country(p[0], p[1], p[2], Regex("(?<![\\p{L}])(?:$words)(?![\\p{L}])", RegexOption.IGNORE_CASE))
+                }.toList()
+            }
+        } catch (e: Exception) {
+            LogUtil.e(AppConfig.TAG, "Cyperio: country list", e)
+            emptyList()
+        }
+    }
+
+    /** The country a server name speaks of; the longest name wins ("Guinea-Bissau", not "Guinea"). */
+    fun countryIn(place: String): Country? =
+        COUNTRIES.mapNotNull { c -> c.words.find(place)?.let { c to it.value.length } }.maxByOrNull { it.second }?.first
 
     data class Candidate(
         val guid: String,
@@ -62,7 +76,7 @@ object CyperioServers {
             val label = p.remarks.substringAfter(" - ", p.remarks)
             val m = Regex("^Iran to (.+?)(\\s*\\(|$)", RegexOption.IGNORE_CASE).find(label)
             val place = m?.groupValues?.get(1) ?: label
-            Candidate(guid, COUNTRY_KEYS.firstOrNull { it.second.containsMatchIn(place) }?.first ?: place.trim(), m != null, host, port)
+            Candidate(guid, countryIn(place)?.key ?: place.trim(), m != null, host, port)
         }
     }
 
